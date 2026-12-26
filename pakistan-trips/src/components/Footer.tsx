@@ -8,7 +8,7 @@ import newLogo from '../assets/logosss (1).png';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#F5F5F5] text-slate-700 border-t border-slate-200 relative overflow-hidden">
+    <footer className="bg-[#fafbf8] text-slate-700 border-t border-slate-200 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 lg:px-12 py-16 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           
@@ -32,10 +32,10 @@ export const Footer: React.FC = () => {
           <div className="space-y-4">
             <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Quick Links</h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#tours" className="hover:text-emerald-700 transition-colors">Tour Packages</a></li>
+              <li><a href="/tours" className="hover:text-emerald-700 transition-colors">Tour Packages</a></li>
               
-              <li><a href="#gallery" className="hover:text-emerald-400 transition-colors">Visual Journal</a></li>
-              <li><a href="#about" className="hover:text-emerald-400 transition-colors">Our Philosophy</a></li>
+              <li><a href="/#gallery" className="hover:text-emerald-700 transition-colors">Gallery</a></li>
+              <li><a href="/#about" className="hover:text-emerald-700 transition-colors">About Us</a></li>
               <li><a href="/#faq" className="hover:text-emerald-700 transition-colors">FAQs</a></li>
               <li><Link to="/terms-and-conditions" className="hover:text-emerald-700 transition-colors">Terms & Conditions</Link></li>
               <li><Link to="/privacy-policy" className="hover:text-emerald-700 transition-colors">Privacy Policy</Link></li>

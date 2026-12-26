@@ -1,4 +1,123 @@
-import React,{useEffect,useState}from"react";import{Link}from"react-router-dom";import{Helmet}from"react-helmet-async";import{CheckCircle2}from"lucide-react";import TourImage from "../components/TourImage";import Navbar from "../components/Navbar";import Footer from "../components/Footer";import WhatsAppButton from "../components/WhatsAppButton";import{getPublishedTours}from"../lib/tourRepository";import{getRandomGalleryImage}from"../lib/cloudinaryGallery";
-const SITE="https://mypakistantrips.com";const formatTier=tier=>tier.replace(/_/g," ").replace(/\b\w/g,char=>char.toUpperCase());const isHighlightedTier=tier=>{const normalized=tier.toLowerCase().replace(/[_–—-]/g," ").replace(/[^\w\s]/g," ");return /\bstandard\b/.test(normalized)&&/\bsharing\b/.test(normalized)&&/\b4\b/.test(normalized)&&/\b5\b/.test(normalized)};const title="Pakistan Tour Packages | My Pakistan Trips",description="Explore tour packages across Pakistan's northern areas, including Naran, Hunza, Skardu, Kumrat, Neelum Valley, Astore and Swat.";const ToursListing=()=>{const [tours,setTours]=useState([]);const [loading,setLoading]=useState(true);const [galleryOgImage,setGalleryOgImage]=useState("");useEffect(()=>{let active=true;getRandomGalleryImage(1200).then(url=>{if(active&&url)setGalleryOgImage(url)});getPublishedTours().then(data=>{if(active)setTours(data)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);return <><Navbar/><main className="min-h-screen bg-slate-950 text-white pt-36 pb-20"><Helmet><title>{title}</title><meta name="description" content={description}/><link rel="canonical" href={SITE+"/tours"}/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:image" content={galleryOgImage}/><meta property="og:url" content={SITE+"/tours"}/><meta property="og:type" content="website"/><meta property="og:site_name" content="My Pakistan Trips"/><meta property="og:locale" content="en_PK"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={galleryOgImage}/></Helmet><section className="max-w-7xl mx-auto px-6 lg:px-12"><nav aria-label="Breadcrumb" className="text-sm text-slate-400 mb-8"><ol className="flex gap-2"><li><Link to="/">Home</Link></li><li aria-hidden="true">›</li><li aria-current="page">Tours</li></ol></nav><header className="max-w-3xl mb-12"><p className="text-emerald-400 text-sm font-semibold uppercase tracking-widest mb-3">Curated Tour Packages</p><h1 className="text-4xl sm:text-5xl font-extrabold">Pakistan Tour Packages</h1><p className="mt-5 text-lg text-slate-300 leading-relaxed">{description}</p></header>{loading?<p className="py-12 text-slate-400">Loading tour packages…</p>:<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{tours.map(t=>{const pricing=Object.entries(t.pricingOptions||t.pricing_options||{}).filter(([,value])=>String(value??"").trim());const highlighted=pricing.find(([tier])=>isHighlightedTier(tier));const others=pricing.filter(([tier])=>!isHighlightedTier(tier)).sort((a,b)=>{const priceOf=value=>{const match=String(value).replace(/,/g,"").match(/\d+(?:\.\d+)?/);return match?Number(match[0]):Number.POSITIVE_INFINITY;};return priceOf(a[1])-priceOf(b[1]);});return <article key={t.slug} className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 flex flex-col"><TourImage src={t.images?.[0]?.src} tag={t.imageTag||t.images?.[0]?.tag} alt={t.images?.[0]?.alt||t.title} className="w-full h-56 object-cover"/><div className="p-6 flex flex-col flex-1"><p className="text-sm text-emerald-400">{t.duration}</p><h2 className="text-xl font-bold mt-2">{t.title}</h2>{pricing.length>0?<div className="mt-5 space-y-2.5">{highlighted&&<div className="relative rounded-xl border border-emerald-400/70 bg-emerald-500/10 px-4 py-3.5 shadow-[0_0_0_1px_rgba(52,211,153,0.08)]"><span className="absolute -top-2.5 right-3 inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-950 shadow-sm"><CheckCircle2 className="h-3 w-3"/>Popular Choice</span><div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><span className="min-w-0 break-words text-sm font-bold leading-snug text-emerald-200">{formatTier(highlighted[0])}</span><span className="min-w-0 break-words text-base font-extrabold leading-snug text-emerald-300 sm:text-right">{highlighted[1]}</span></div></div>}{others.map(([tier,value])=><div key={tier} className="flex flex-col gap-1.5 rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><span className="min-w-0 break-words text-sm font-medium leading-snug text-slate-300">{formatTier(tier)}</span><span className="min-w-0 break-words text-base font-extrabold leading-snug text-slate-200 sm:text-right">{value}</span></div>)}<p className="text-[11px] text-slate-500">Before discounts</p></div>:typeof t.price==="number"&&<div className="mt-4"><p className="font-bold text-emerald-400">From PKR {t.price.toLocaleString("en-PK")}{t.priceNote?.toLowerCase().includes("couple")?" / couple":" / person"}</p><p className="mt-1 text-[11px] text-slate-500">Before discounts</p></div>}<Link to={`/tours/${t.slug}`} className="mt-5 inline-flex justify-center rounded-xl bg-emerald-500 px-5 py-3 font-semibold text-slate-950">View tour details</Link></div></article>})}</div>}{!loading&&!tours.length&&<p className="rounded-xl border border-slate-800 p-6 text-slate-400">Tour packages will be available soon.</p>}</section></main><Footer/><WhatsAppButton/></>}
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { BusFront, Plane } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import TourCard from '../components/TourCard';
+import { priceNotice } from '../components/Tours';
+import { usePublishedTours, isFlight } from '../hooks/usePublishedTours';
+import { getRandomGalleryImage } from '../lib/cloudinaryGallery';
 
-export default ToursListing;
+const SITE = 'https://mypakistantrips.com';
+const title = 'Pakistan Tour Packages | My Pakistan Trips';
+const description =
+  "Explore tour packages across Pakistan's northern areas, including Naran, Hunza, Skardu, Kumrat, Neelum Valley, Astore and Swat.";
+const modes = [
+  { value: '', label: 'All tours' },
+  { value: 'road', label: 'By road', icon: BusFront },
+  { value: 'air', label: 'By air', icon: Plane },
+];
+
+export default function ToursListing() {
+  const tours = usePublishedTours();
+  const [search, setSearch] = useSearchParams();
+  const mode = modes.find((item) => item.value === search.get('travel'))?.value || '';
+  const visible = tours?.filter((tour) => !mode || isFlight(tour) === (mode === 'air'));
+  const [galleryOgImage, setGalleryOgImage] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getRandomGalleryImage(1200).then((url) => {
+      if (active && url) setGalleryOgImage(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function selectMode(value) {
+    const params = new URLSearchParams(search);
+    if (value) params.set('travel', value);
+    else params.delete('travel');
+    setSearch(params);
+  }
+
+  return (
+    <>
+      <Navbar />
+      <main className="min-h-screen bg-slate-950 pb-20 pt-32 text-white lg:pt-40">
+        <Helmet>
+          <title>{title}</title>
+          <meta name="description" content={description} />
+          <link rel="canonical" href={SITE + '/tours'} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:image" content={galleryOgImage} />
+          <meta property="og:url" content={SITE + '/tours'} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="My Pakistan Trips" />
+          <meta property="og:locale" content="en_PK" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={galleryOgImage} />
+        </Helmet>
+        <section className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <nav aria-label="Breadcrumb" className="mb-7 text-sm text-slate-400">
+            <ol className="flex gap-2">
+              <li>
+                <Link to="/" className="hover:text-emerald-200">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">›</li>
+              <li aria-current="page">Tours</li>
+            </ol>
+          </nav>
+          <header className="mb-8 max-w-3xl">
+            <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
+              Pakistan <em className="font-serif font-normal text-emerald-200">Tour Packages</em>
+            </h1>
+            <p className="mt-4 max-w-2xl leading-relaxed text-slate-300 sm:text-lg">{description}</p>
+          </header>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div aria-label="Travel mode" role="group" className="flex flex-wrap gap-1.5 sm:gap-2">
+              {modes.map(({ value, label, icon: Icon }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={value === mode}
+                  onClick={() => selectMode(value)}
+                  className="flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[13px] font-medium transition-colors hover:border-emerald-300 aria-pressed:bg-emerald-300 aria-pressed:text-slate-950 sm:px-5 sm:text-sm"
+                >
+                  {Icon && <Icon size={15} />} {label}
+                </button>
+              ))}
+            </div>
+            <p className="text-sm text-slate-400">{priceNotice}</p>
+          </div>
+          {tours === null ? (
+            <p role="status">Loading tour packages…</p>
+          ) : visible.length ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((tour, index) => (
+                <TourCard key={tour.slug} tour={tour} index={index} heading="h2" />
+              ))}
+            </div>
+          ) : (
+            <p role="status" className="py-10 text-slate-300">
+              No packages are currently available here.{' '}
+              {mode && (
+                <button onClick={() => selectMode('')} className="text-emerald-300 underline">
+                  See all tours
+                </button>
+              )}
+            </p>
+          )}
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

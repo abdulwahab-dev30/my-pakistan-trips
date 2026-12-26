@@ -1,142 +1,111 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, Menu, X, Phone, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronRight, Menu, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import WhatsAppButton from './WhatsAppButton';
 import DiscountBanner from './DiscountBanner';
-import { Link } from 'react-router-dom';
 import newLogo from '../assets/logosss (1).png';
 
-export const Navbar: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const navLinks = [
+  { name: 'Home', href: '/' },
+  { name: 'Tours', href: '/tours' },
+  { name: 'For Foreign Visitors', href: '/international-tours' },
+  { name: 'Gallery', href: '/#gallery' },
+  { name: 'About', href: '/#about' },
+  { name: 'FAQs', href: '/#faq' },
+];
 
-  // Scroll handler to change navbar background
+export function Navbar() {
+  const { pathname, hash } = useLocation();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+    if (!open) return;
+    const closeOutside = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
       }
     };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'Tours', href: '/tours' },
-    { name: 'For Foreign Visitors', href: '/international-tours' },
-    { name: 'Gallery', href: '/#gallery' },
-    { name: 'About', href: '/#about' },
-    { name: 'FAQs', href: '/#faq' },
-    { name: 'Terms & Conditions', href: '/terms-and-conditions' },
-    { name: 'Privacy Policy', href: '/privacy-policy' },
-  ];
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
 
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#F5F5F5] text-slate-900 ${
-        isScrolled
-          ? 'backdrop-blur-xl border-b border-slate-200 shadow-sm'
-          : 'backdrop-blur-md'
-      }`}
+    <header
+      ref={header}
+      className="fixed inset-x-0 top-0 z-[60] bg-[#fafbf8] text-slate-900 shadow-sm"
+      onClick={(event) => {
+        const link = (event.target as Element).closest('a');
+        if (link) {
+          setOpen(false);
+          if (link.pathname === pathname && !link.hash && link.origin === window.location.origin) window.scrollTo(0, 0);
+        }
+      }}
     >
-      <div className={`max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between transition-all duration-300 ${
-        isScrolled ? 'py-3' : 'py-5'
-      }`}>
-        {/* Brand Logo */}
-        <a href="/" className="flex flex-col items-center justify-center group shrink-0 leading-none" aria-label="My Pakistan Trips home">
-          <img
-            height={56}
-            width={99}
-            src={newLogo}
-            alt=""
-            className="block h-10 min-[380px]:h-11 sm:h-14 w-auto object-contain rounded-none shadow-none drop-shadow-none filter-none"
-          />
-        </a>
-
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.href}
-              className="text-sm font-medium text-slate-700 hover:text-emerald-700 transition-colors duration-200 relative group py-1"
-            >
-              {link.name}
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-emerald-500 transition-all duration-300 group-hover:w-full rounded-full" />
-            </Link>
-          ))}
-        </nav>
-
-        {/* Right Action CTA Button */}
-        <div className="hidden md:flex items-center gap-4">
-          <motion.a
-            href="/#contact"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold text-sm flex items-center gap-2 shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/40 transition-all duration-300 border border-emerald-400/30"
-          >
-            <Phone className="w-4 h-4" />
-            <span>Book Trips</span>
-          </motion.a>
-        </div>
-
-        {/* Mobile Menu Toggle Button */}
-        <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="md:hidden p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:bg-slate-100 transition-colors"
-          aria-label="Toggle Menu"
-          aria-expanded={isMobileMenuOpen}
-        >
-          {isMobileMenuOpen ? <X className="w-6 h-6 text-emerald-600" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
-
-      {/* Discount banner stays attached to the fixed header while scrolling */}
       <DiscountBanner />
-
-      {/* Mobile Responsive Menu Popup */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden bg-[#F5F5F5] border-b border-slate-200 overflow-hidden"
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-4 min-[370px]:gap-3 sm:px-8 lg:h-20 lg:px-12">
+        <Link to="/" className="mr-auto shrink-0 lg:mr-0" aria-label="My Pakistan Trips home">
+          <img height={56} width={99} src={newLogo} alt="" className="h-11 w-auto lg:h-14" />
+        </Link>
+        <button
+          type="button"
+          ref={toggle}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-controls="site-navigation"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="order-last -mr-2 grid size-11 place-items-center text-[#07584c] lg:hidden"
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav
+          id="site-navigation"
+          aria-label="Main"
+          className={`
+          ${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] flex-col
+          overflow-auto border-t border-slate-200 bg-[#fafbf8] px-5 pb-4 shadow-xl
+          lg:static lg:flex lg:flex-row lg:items-center lg:gap-7 lg:border-none lg:p-0 lg:shadow-none xl:gap-10
+        `}
+        >
+          {navLinks.map(({ name, href }) => {
+            const current = pathname + hash === href || (href !== '/' && pathname.startsWith(href + '/'));
+            return (
+              <Link
+                key={name}
+                to={href}
+                aria-current={current ? 'page' : undefined}
+                className={`group relative flex items-center justify-between py-3.5 text-[15px] font-medium transition-colors hover:text-emerald-700 ${current ? 'text-emerald-700' : 'text-slate-700'}`}
+              >
+                {name}
+                <ChevronRight size={18} className="text-emerald-700 lg:hidden" />
+                <span
+                  className={`absolute bottom-1.5 hidden h-0.5 w-full rounded-full bg-emerald-600 transition-transform group-hover:scale-x-100 lg:block ${current ? '' : 'scale-x-0'}`}
+                />
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <WhatsAppButton />
+          <Link
+            to="/#contact"
+            className="flex items-center gap-2 rounded-full bg-[#08735c] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-900 sm:px-6 sm:py-3 sm:text-sm"
           >
-            <div className="px-6 py-6 space-y-4 flex flex-col">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-base font-medium text-slate-700 hover:text-emerald-700 transition-colors py-2 border-b border-slate-200 flex items-center justify-between"
-                >
-                  <span>{link.name}</span>
-                  <Sparkles className="w-4 h-4 text-emerald-600/50" />
-                </Link>
-              ))}
-              <div className="pt-2">
-                <a
-                  href="#contact"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-3 rounded-xl bg-emerald-500 text-white font-bold text-center block shadow-lg shadow-emerald-500/20"
-                >
-                  Book Trips
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+            Book Trips <ArrowUpRight className="hidden min-[360px]:block" size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </header>
   );
-};
+}
 
 export default Navbar;

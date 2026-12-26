@@ -82,18 +82,18 @@ export const CTA: React.FC = () => {
           
           {/* Left Column: Direct Contact Info Badges */}
           <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className="lg:col-span-5 space-y-6"
           >
-            <div className="p-8 rounded-3xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl space-y-6 shadow-xl">
+            <div className="p-4 sm:p-8 rounded-3xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl space-y-6 shadow-xl">
               <h3 className="text-xl font-bold text-white">Contact & Support</h3>
 
               <div className="space-y-4">
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-                  <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <div className="flex items-start gap-2 p-3 sm:gap-4 sm:p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+                  <div className="p-2 sm:p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
@@ -103,18 +103,18 @@ export const CTA: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-                  <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <div className="flex items-start gap-2 p-3 sm:gap-4 sm:p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+                  <div className="p-2 sm:p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
                     <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Email Us</p>
-                    <p className="text-sm font-bold text-white mt-0.5">{tripData.email}</p>
+                    <p className="text-xs min-[360px]:text-sm font-bold text-white mt-0.5 [overflow-wrap:anywhere]">{tripData.email}</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4 p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-                  <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <div className="flex items-start gap-2 p-3 sm:gap-4 sm:p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+                  <div className="p-2 sm:p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
@@ -135,13 +135,13 @@ export const CTA: React.FC = () => {
 
           {/* Right Column: Glassmorphism Booking Form */}
           <motion.div 
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className="lg:col-span-7"
           >
-            <form id="contact-form" onSubmit={handleSubmit} className="scroll-mt-36 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900/95 to-slate-900/75 border border-emerald-500/20 backdrop-blur-xl shadow-[0_20px_70px_-20px_rgba(16,185,129,0.16)] space-y-6">
+            <form id="contact-form" onSubmit={handleSubmit} className="scroll-mt-36 p-4 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900/95 to-slate-900/75 border border-emerald-500/20 backdrop-blur-xl shadow-[0_20px_70px_-20px_rgba(16,185,129,0.16)] space-y-6">
               <div className="mb-3"><span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-300"><Sparkles className="w-3.5 h-3.5" /> PERSONALIZED TRIP PLANNING</span><h3 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Customize Your Pakistan Tour</h3><p className="mt-2 text-sm leading-relaxed text-slate-400">Share your trip preferences and our team will help you plan a journey that fits your group and needs.</p></div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

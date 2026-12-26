@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import { getRandomGalleryImage } from "../lib/cloudinaryGallery";
 import heroFallbackImage from "../assets/hero-bg.webp";
 
+const offerKey = 'mpt-booking-offer-shown';
+
 export default function BookingOfferPopup() {
+  const panel = useRef<HTMLElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [offerImage, setOfferImage] = useState(heroFallbackImage);
 
@@ -17,21 +20,45 @@ export default function BookingOfferPopup() {
   }, []);
 
   useEffect(() => {
-    setIsOpen(true);
+    // Only offer on an undisturbed homepage visit. Do not cover a form or menu.
+    if (window.location.hash) return;
+    try {
+      if (sessionStorage.getItem(offerKey)) return;
+    } catch { /* Storage is optional in private browsing. */ }
+
+    const timer = window.setTimeout(() => {
+      if (document.hidden || window.scrollY > 80 || window.location.hash ||
+          document.activeElement !== document.body || document.querySelector('header [aria-expanded="true"]')) return;
+      setIsOpen(true);
+      try { sessionStorage.setItem(offerKey, '1'); } catch { /* No storage available. */ }
+    }, 10000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    // Keep keyboard dismissal, but do not change document overflow styles.
-    // The overlay is fixed-position, so it does not need to lock page scrolling.
+    const previous = document.activeElement;
+    const controls = panel.current?.querySelectorAll<HTMLElement>('button, a[href]');
+    const first = controls?.[0];
+    const last = controls?.[controls.length - 1];
+    first?.focus({ preventScroll: true });
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Tab") return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -49,6 +76,7 @@ export default function BookingOfferPopup() {
           role="presentation"
         >
           <motion.section
+            ref={panel}
             role="dialog"
             aria-modal="true"
             aria-labelledby="booking-offer-title"
@@ -104,7 +132,7 @@ export default function BookingOfferPopup() {
 
               <div className="my-4 h-px bg-white/10 sm:my-5" />
               <p id="booking-offer-description" className="mb-4 text-xs leading-5 text-slate-400 sm:mb-5 sm:text-[13px]">
-                Save 10% on all tour packages, plus an extra 5% when you book through our website — up to 15% off in total. Listed package prices are before discounts; confirm your final price with our booking team.
+                Listed prices are before discounts. Confirm your final price with our booking team.
               </p>
 
               <a
