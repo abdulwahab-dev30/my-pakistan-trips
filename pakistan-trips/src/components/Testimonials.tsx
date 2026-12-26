@@ -1,102 +1,94 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Sparkles, Star, Quote } from 'lucide-react';
+import { useState } from 'react';
+import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import Ridge from './Ridge';
 
 const TESTIMONIALS = [
   {
     id: 1,
-    name: "Ahmed Khan",
-    trip: "Skardu & Hunza Autumn Special",
+    name: 'Ahmed Khan',
+    trip: 'Skardu & Hunza Autumn Special',
     rating: 5,
-    comment: "An absolute masterpiece of a journey! The hotels, transport, and overall management by My Pakistan Trips were top-notch."
+    comment:
+      'An absolute masterpiece of a journey! The hotels, transport, and overall management by My Pakistan Trips were top-notch.',
   },
   {
     id: 2,
-    name: "Ayesha Malik",
-    trip: "5 Days Trip to Hunza Valley",
+    name: 'Ayesha Malik',
+    trip: '5 Days Trip to Hunza Valley',
     rating: 5,
-    comment: "Safety and comfort were up to the mark. Our tour captain was extremely cooperative and informative throughout the trip."
+    comment:
+      'Safety and comfort were up to the mark. Our tour captain was extremely cooperative and informative throughout the trip.',
   },
   {
     id: 3,
-    name: "Usman Ali",
-    trip: "3 Days Trip to Naran & Shogran",
+    name: 'Usman Ali',
+    trip: '3 Days Trip to Naran & Shogran',
     rating: 5,
-    comment: "Lake Saif-ul-Malook and Babusar Top views were breathtaking. Highly recommend their services to everyone!"
-  }
+    comment:
+      'Lake Saif-ul-Malook and Babusar Top views were breathtaking. Highly recommend their services to everyone!',
+  },
 ];
 
-export const Testimonials: React.FC = () => {
+export function Testimonials() {
+  const [index, setIndex] = useState(0);
+  const review = TESTIMONIALS[index];
+  const move = (step: number) => setIndex((i) => (i + step + TESTIMONIALS.length) % TESTIMONIALS.length);
   return (
-    <section className="py-24 bg-slate-950 text-white relative overflow-hidden">
-      {/* Background Decorative Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <motion.span 
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-semibold uppercase tracking-wider"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Guest Voices
-          </motion.span>
-
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight"
-          >
-            What Our Travelers <br />
-            <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-              Say About Us
-            </span>
-          </motion.h2>
+    <section
+      id="reviews"
+      aria-labelledby="reviews-title"
+      aria-roledescription="carousel"
+      className="bg-[#062623] text-white"
+    >
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 md:grid-cols-[1fr_1.55fr] md:gap-14 lg:px-12 lg:py-24">
+        <div>
+          <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
+            <span className="h-px w-9 bg-emerald-300" /> Traveller reviews
+          </p>
+          <h2 id="reviews-title" className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            In their <em className="font-serif font-normal text-emerald-200">words</em>
+          </h2>
+          <Ridge className="mt-10 hidden w-full max-w-sm text-emerald-200/70 md:block" />
         </div>
-
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {TESTIMONIALS.map((item, index) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="p-8 rounded-3xl bg-slate-900/60 border border-slate-800 backdrop-blur-xl relative flex flex-col justify-between shadow-xl group hover:border-emerald-500/50 transition-colors"
-            >
-              <Quote className="w-10 h-10 text-emerald-500/20 absolute top-6 right-6" />
-
-              <div className="space-y-4">
-                {/* Stars Rating */}
-                <div className="flex items-center gap-1">
-                  {[...Array(item.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
+        <div className="min-w-0">
+          <div aria-live="polite" aria-atomic="true">
+            <figure key={review.id} className="review-item">
+              <div className="flex gap-1 text-amber-300" role="img" aria-label={review.rating + ' out of 5 stars'}>
+                {Array.from({ length: review.rating }, (_, i) => (
+                  <Star key={i} size={17} fill="currentColor" />
+                ))}
+              </div>
+              <blockquote className="mt-5 text-pretty font-serif text-[1.75rem] leading-[1.15] sm:text-4xl lg:text-[2.65rem]">
+                “{review.comment}”
+              </blockquote>
+              <figcaption className="mt-7 flex items-center gap-3 md:pr-28">
+                <span
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-100 font-semibold text-emerald-950"
+                  aria-hidden="true"
+                >
+                  {review.name
+                    .split(' ')
+                    .map((part) => part[0])
+                    .join('')}
+                </span>
+                <div>
+                  <p className="font-semibold">{review.name}</p>
+                  <p className="text-sm text-emerald-100/85">{review.trip}</p>
                 </div>
-
-                <p className="text-slate-300 text-sm font-light leading-relaxed">
-                  "{item.comment}"
-                </p>
-              </div>
-
-              <div className="pt-6 mt-6 border-t border-slate-800/80">
-                <h4 className="text-base font-bold text-white">{item.name}</h4>
-                <p className="text-xs text-emerald-400 font-medium mt-0.5">{item.trip}</p>
-              </div>
-            </motion.div>
-          ))}
+              </figcaption>
+            </figure>
+          </div>
+          <div className="mt-6 flex gap-2 md:-mt-11 md:justify-end">
+            <button type="button" aria-label="Previous review" className="photo-control" onClick={() => move(-1)}>
+              <ChevronLeft size={19} />
+            </button>
+            <button type="button" aria-label="Next review" className="photo-control" onClick={() => move(1)}>
+              <ChevronRight size={19} />
+            </button>
+          </div>
         </div>
-
       </div>
     </section>
   );
-};
-
+}
 export default Testimonials;

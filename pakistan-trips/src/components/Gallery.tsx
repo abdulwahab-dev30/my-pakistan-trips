@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import PhotoViewer from './PhotoViewer';
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 
 interface CloudinaryImage {
@@ -12,6 +12,7 @@ export const Gallery: React.FC = () => {
   const [images, setImages] = useState<CloudinaryImage[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewer, setViewer] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const cloudName = 'lvv2vfug';
@@ -21,23 +22,28 @@ export const Gallery: React.FC = () => {
     const fetchGalleryImages = async () => {
       try {
         setLoading(true);
-        const response = await fetch(
-          `https://res.cloudinary.com/${cloudName}/image/list/gallery.json`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`https://res.cloudinary.com/${cloudName}/image/list/gallery.json`, {
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error(`Gallery request failed with status ${response.status}`);
         const data = await response.json();
-        const resources = (data.resources ?? []).map((item: any) => ({
-          public_id: item.public_id,
-          secure_url: `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,w_1800/v${item.version}/${item.public_id}.${item.format}`,
-        }));
+        const resources: CloudinaryImage[] = (data.resources ?? []).map(
+          (item: { public_id: string; version: number; format: string }) => ({
+            public_id: item.public_id,
+            secure_url: `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,w_1800/v${item.version}/${item.public_id}.${item.format}`,
+          }),
+        );
         if (supabaseConfigured && supabase) {
-          const { data: setting } = await supabase.from('gallery_settings').select('image_order').eq('id', 1).maybeSingle();
+          const { data: setting } = await supabase
+            .from('gallery_settings')
+            .select('image_order')
+            .eq('id', 1)
+            .maybeSingle();
           const order: string[] = Array.isArray(setting?.image_order) ? setting.image_order : [];
-          const byId = new Map(resources.map((image: any) => [image.public_id, image]));
-          const ordered = order.map((id) => byId.get(id)).filter(Boolean);
-          const orderedIds = new Set(ordered.map((image: any) => image.public_id));
-          setImages([...ordered, ...resources.filter((image: any) => !orderedIds.has(image.public_id))]);
+          const byId = new Map(resources.map((image) => [image.public_id, image]));
+          const ordered = order.map((id) => byId.get(id)).filter((image): image is CloudinaryImage => !!image);
+          const orderedIds = new Set(ordered.map((image) => image.public_id));
+          setImages([...ordered, ...resources.filter((image) => !orderedIds.has(image.public_id))]);
         } else {
           setImages(resources);
         }
@@ -51,21 +57,14 @@ export const Gallery: React.FC = () => {
     return () => controller.abort();
   }, []);
 
-  const goTo = useCallback((nextIndex: number) => {
-    if (images.length) setCurrentIndex((nextIndex + images.length) % images.length);
-  }, [images.length]);
+  const goTo = useCallback(
+    (nextIndex: number) => {
+      if (images.length) setCurrentIndex((nextIndex + images.length) % images.length);
+    },
+    [images.length],
+  );
   const handlePrev = useCallback(() => goTo(currentIndex - 1), [currentIndex, goTo]);
   const handleNext = useCallback(() => goTo(currentIndex + 1), [currentIndex, goTo]);
-
-  useEffect(() => {
-    if (!images.length) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') handlePrev();
-      if (event.key === 'ArrowRight') handleNext();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleNext, handlePrev, images.length]);
 
   const onTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -83,79 +82,82 @@ export const Gallery: React.FC = () => {
     touchStartY.current = null;
   };
 
-  const activeImage = images[currentIndex];
+  const photos = images.map((image, i) => ({
+    src: image.secure_url,
+    alt: 'My Pakistan Trips group photo ' + (i + 1),
+  }));
+  const visible = Array.from(
+    { length: Math.min(5, images.length) },
+    (_, offset) => (currentIndex + offset) % images.length,
+  );
 
   return (
-    <section className="py-12 sm:py-16 bg-slate-950 text-white relative" id="gallery">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-7 sm:mb-10">
-          <h2 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent">
-            Captured Smiles
-          </h2>
-          <p className="text-slate-400 mt-3 text-base sm:text-lg">
-            Real moments & memories from our journey across Pakistan
+    <section
+      id="gallery"
+      className="mx-auto max-w-7xl px-5 py-16 text-white sm:px-8 lg:px-12 lg:py-24"
+      aria-labelledby="gallery-title"
+    >
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
+            <span className="h-px w-9 bg-emerald-300" /> Photo journal
           </p>
+          <h2 id="gallery-title" className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            On the <em className="font-serif font-normal text-emerald-200">road</em>
+          </h2>
         </div>
-
-        {loading ? (
-          <div className="flex justify-center items-center py-12" aria-label="Loading gallery">
-            <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : activeImage ? (
-          <div
-            className="relative w-full"
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-700/70 bg-slate-900 shadow-2xl aspect-[4/3] sm:aspect-[16/9]">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeImage.public_id || currentIndex}
-                  src={activeImage.secure_url}
-                  alt="Travel memory from Pakistan"
-                  className="absolute inset-0 w-full h-full object-cover"
-                  initial={{ opacity: 0, scale: 1.01 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                  width={1800}
-                  height={900}
-                  loading={currentIndex === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  draggable={false}
-                />
-              </AnimatePresence>
-
-              {images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    aria-label="Previous gallery image"
-                    className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/30 bg-slate-950/45 text-white shadow-md backdrop-blur-sm transition hover:bg-slate-950/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                  >
-                    <ChevronLeft size={25} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    aria-label="Next gallery image"
-                    className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/30 bg-slate-950/45 text-white shadow-md backdrop-blur-sm transition hover:bg-slate-950/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                  >
-                    <ChevronRight size={25} aria-hidden="true" />
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="text-center py-10 text-slate-500">
-            No images found. Please assign the <code className="text-emerald-400">gallery</code> tag to your photos on Cloudinary.
+        {images.length > 1 && (
+          <div className="flex items-center gap-3">
+            <span aria-live="polite" className="mr-2 text-sm tabular-nums text-slate-300">
+              {currentIndex + 1} / {images.length}
+            </span>
+            <button type="button" onClick={handlePrev} aria-label="Previous gallery image" className="photo-control">
+              <ChevronLeft size={19} />
+            </button>
+            <button type="button" onClick={handleNext} aria-label="Next gallery image" className="photo-control">
+              <ChevronRight size={19} />
+            </button>
           </div>
         )}
       </div>
+      {loading ? (
+        <p role="status" className="py-16 text-slate-300">
+          Loading photos…
+        </p>
+      ) : images.length ? (
+        <div
+          className={`journal-grid journal-count-${visible.length}`}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          {visible.map((index, i) => (
+            <button
+              key={images[index].public_id}
+              type="button"
+              aria-label={'Open gallery photo ' + (index + 1)}
+              onClick={() => setViewer(index)}
+              className="group relative isolate overflow-hidden rounded-2xl bg-slate-900"
+            >
+              <img
+                alt=""
+                src={images[index].secure_url.replace('w_1800/', i === 0 ? 'c_limit,w_1100/' : 'c_limit,w_640/')}
+                draggable={false}
+                loading="lazy"
+                className="absolute inset-0 size-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
+              />
+              <span
+                className={`absolute bottom-3 right-3 rounded-full bg-black/55 p-2 text-white transition group-hover:opacity-100 group-focus-visible:opacity-100 ${i === 0 ? '' : 'opacity-0'}`}
+              >
+                <Expand size={16} />
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="text-slate-300">Trip photos are currently unavailable.</p>
+      )}
+      {viewer !== null && <PhotoViewer photos={photos} initial={viewer} onDismiss={() => setViewer(null)} />}
     </section>
   );
 };
-
 export default Gallery;

@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronDown, Clock3, Plane } from 'lucide-react';
 import { isFlight, type PublicTour } from '../hooks/usePublishedTours';
 import TourImage from './TourImage';
 
-const tierName = (name: string) =>
+export const tierName = (name: string) =>
   name
     .replace(/_/g, ' ')
     .replace(/4 5 sharing/i, '4–5 sharing')
@@ -17,13 +17,17 @@ function priceOrder(value: string | number) {
   return match ? Number(match[0]) : Infinity;
 }
 
-function Prices({ tour }: { tour: PublicTour }) {
+export function orderedRates(tour: PublicTour) {
   const prices = Object.entries(tour.pricingOptions || tour.pricing_options || {})
     .filter(([, value]) => String(value ?? '').trim())
     .sort((a, b) => priceOrder(a[1]) - priceOrder(b[1]));
   // Keep the sharing tier first, as on the detail page. Never mix couple and individual rates.
   const preferred = prices.find(([name]) => /standard[\s_-]+4[\s_–—-]+5[\s_-]+sharing/i.test(name)) || prices[0];
-  const more = prices.filter((row) => row !== preferred);
+  return preferred ? [preferred, ...prices.filter((row) => row !== preferred)] : [];
+}
+
+function Prices({ tour }: { tour: PublicTour }) {
+  const [preferred, ...more] = orderedRates(tour);
 
   if (!preferred) {
     return (

@@ -1,3 +1,4 @@
+import DestinationMap from './components/DestinationMap';
 import { MotionConfig } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -79,6 +80,7 @@ export default function HomePage() {
         <main className="trip-home pt-24 lg:pt-28">
           <Hero tours={tours ?? []} />
           <Tours tours={tours} />
+          <DestinationMap tours={tours ?? []} />
           <InternationalToursSection />
           <WhyTravelWithUs />
           <FounderNote />

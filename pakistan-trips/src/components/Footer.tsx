@@ -1,92 +1,121 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, ShieldCheck, Heart } from 'lucide-react';
-
-// Import central JSON data for official footer info
+import { Phone, Mail, MapPin, ShieldCheck, ArrowUpRight, ArrowUp } from 'lucide-react';
 import tripData from '../data/trips-data.json';
 import newLogo from '../assets/logosss (1).png';
+import Ridge from './Ridge';
 
-export const Footer: React.FC = () => {
+const links = [
+  ['Tour packages', '/tours'],
+  ['For foreign visitors', '/international-tours'],
+  ['Destination map', '/#destinations'],
+  ['Gallery', '/#gallery'],
+  ['About us', '/#about'],
+  ['Reviews', '/#reviews'],
+  ['FAQs', '/#faq'],
+];
+
+export function Footer() {
   return (
-    <footer className="bg-[#fafbf8] text-slate-700 border-t border-slate-200 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 py-16 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          
-          {/* Col 1: Brand Info */}
-          <div className="space-y-4">
-            <a href="/" className="inline-flex items-center" aria-label="My Pakistan Trips home">
-              <div className="flex flex-col items-center leading-none">
-                <img src={newLogo} alt="My Pakistan Trips" width="99" height="56" className="h-10 w-auto object-contain" />
-              </div>
-            </a>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              {tripData.company} — Your trusted partner for unforgettable and safe adventures across the northern valleys of Pakistan.
+    <footer id="footer" className="border-t border-slate-200 bg-[#fafbf8] text-slate-700">
+      <div className="mx-auto max-w-7xl px-5 pt-12 pb-20 sm:px-8 sm:pt-16 lg:px-12 lg:pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-6 border-b border-emerald-950/15 pb-9">
+          <h2 className="text-balance text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+            Where to <em className="font-serif font-normal text-emerald-800">next?</em>
+          </h2>
+          <Link
+            to="/#contact"
+            className="inline-flex items-center gap-5 rounded-full bg-emerald-700 px-6 py-3.5 font-semibold text-white hover:bg-emerald-900"
+          >
+            Contact our team <ArrowUpRight size={19} />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-9 py-10 text-sm sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-16">
+          <div className="sm:col-span-2 lg:col-auto">
+            <Link
+              to="/"
+              aria-label="My Pakistan Trips home"
+              onClick={() => window.scrollTo(0, 0)}
+              className="inline-flex"
+            >
+              <img src={newLogo} alt="" width="99" height="56" className="h-14 w-auto" />
+            </Link>
+            <p className="mt-4 font-medium text-slate-900">{tripData.company}</p>
+            <p className="mt-2 flex items-center gap-2 text-emerald-800">
+              <ShieldCheck size={17} /> License No. {tripData.license_number}
             </p>
-            <div className="flex items-center gap-2 text-xs text-emerald-700 font-medium">
-              <ShieldCheck className="w-4 h-4" />
-              <span>License No: {tripData.license_number}</span>
-            </div>
+            <Ridge className="mt-3 w-full max-w-[16rem] text-emerald-800" />
           </div>
-
-          {/* Col 2: Quick Links */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Quick Links</h4>
-            <ul className="space-y-2 text-xs">
-              <li><a href="/tours" className="hover:text-emerald-700 transition-colors">Tour Packages</a></li>
-              
-              <li><a href="/#gallery" className="hover:text-emerald-700 transition-colors">Gallery</a></li>
-              <li><a href="/#about" className="hover:text-emerald-700 transition-colors">About Us</a></li>
-              <li><a href="/#faq" className="hover:text-emerald-700 transition-colors">FAQs</a></li>
-              <li><Link to="/terms-and-conditions" className="hover:text-emerald-700 transition-colors">Terms & Conditions</Link></li>
-              <li><Link to="/privacy-policy" className="hover:text-emerald-700 transition-colors">Privacy Policy</Link></li>
+          <nav aria-label="Explore">
+            <h3 className="mb-3 text-base font-semibold text-slate-950">Explore</h3>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-1">
+              {links.map(([title, url]) => (
+                <li key={url}>
+                  <Link to={url} className="inline-block py-1 hover:text-emerald-800 hover:underline">
+                    {title}
+                  </Link>
+                </li>
+              ))}
             </ul>
+          </nav>
+          <div className="min-w-0">
+            <h3 className="mb-4 text-base font-semibold text-slate-950">Get in touch</h3>
+            <address className="space-y-4 not-italic leading-relaxed">
+              <div className="flex items-start gap-3">
+                <Phone className="mt-1 shrink-0 text-emerald-700" size={17} />
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                  {tripData.contact_numbers.map((number) => (
+                    <a
+                      key={number}
+                      href={'tel:' + number.replace(/\D/g, '').replace(/^0/, '+92')}
+                      className="hover:underline"
+                    >
+                      {number}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <a className="flex items-center gap-3 hover:underline" href={'mailto:' + tripData.email}>
+                <Mail className="shrink-0 text-emerald-700" size={17} />
+                {tripData.email}
+              </a>
+              <p className="flex items-start gap-3">
+                <MapPin className="mt-1 shrink-0 text-emerald-700" size={17} />
+                {tripData.address}
+              </p>
+            </address>
           </div>
-
-          {/* Col 3: Contact Info */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Contact Us</h4>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-                <span>{tripData.contact_numbers?.[0]}, {tripData.contact_numbers?.[1]}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-                <span>{tripData.email}</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{tripData.address}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Col 4: Booking help */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Plan Your Trip</h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Need help choosing a package? Contact our team for itinerary details, availability, and the final price after applicable discounts.
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4 border-t border-emerald-950/15 pt-6 text-xs">
+          <div className="mr-auto">
+            <p>
+              © {new Date().getFullYear()} {tripData.company}. All rights reserved.
             </p>
             <a
-              href="/#contact"
-              className="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+              className="mt-2 inline-block text-slate-600 hover:underline"
+              href="https://www.pexels.com/video/pakistan-hunza-valley-19150364/"
+              target="_blank"
+              rel="noreferrer"
             >
-              Contact Our Team
+              Hunza footage by Asif Khan
             </a>
           </div>
-
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
-          <p>© {new Date().getFullYear()} {tripData.company}. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            Crafted with <Heart aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-rose-500 fill-rose-500" /> for Pakistan Travelers
-          </p>
+          <Link to="/terms-and-conditions" className="hover:underline">
+            Terms &amp; Conditions
+          </Link>
+          <Link to="/privacy-policy" className="hover:underline">
+            Privacy Policy
+          </Link>
+          <button
+            type="button"
+            onClick={() => window.scrollTo(0, 0)}
+            aria-label="Back to top"
+            className="grid size-11 place-items-center rounded-full border border-emerald-800/35 text-emerald-800 hover:bg-emerald-100"
+          >
+            <ArrowUp size={18} />
+          </button>
         </div>
       </div>
     </footer>
   );
-};
-
+}
 export default Footer;

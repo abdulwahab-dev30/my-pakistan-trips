@@ -9,6 +9,7 @@ const navLinks = [
   { name: 'Home', href: '/' },
   { name: 'Tours', href: '/tours' },
   { name: 'For Foreign Visitors', href: '/international-tours' },
+  { name: 'Map', href: '/#destinations' },
   { name: 'Gallery', href: '/#gallery' },
   { name: 'About', href: '/#about' },
   { name: 'FAQs', href: '/#faq' },
@@ -47,7 +48,8 @@ export function Navbar() {
         const link = (event.target as Element).closest('a');
         if (link) {
           setOpen(false);
-          if (link.pathname === pathname && !link.hash && link.origin === window.location.origin) window.scrollTo(0, 0);
+          if (link.pathname === pathname && !link.hash && link.origin === window.location.origin)
+            window.scrollTo(0, 0);
         }
       }}
     >
@@ -73,7 +75,7 @@ export function Navbar() {
           className={`
           ${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] flex-col
           overflow-auto border-t border-slate-200 bg-[#fafbf8] px-5 pb-4 shadow-xl
-          lg:static lg:flex lg:flex-row lg:items-center lg:gap-7 lg:border-none lg:p-0 lg:shadow-none xl:gap-10
+          lg:static lg:flex lg:flex-row lg:items-center lg:gap-5 lg:border-none lg:p-0 lg:shadow-none xl:gap-8
         `}
         >
           {navLinks.map(({ name, href }) => {
@@ -104,6 +106,10 @@ export function Navbar() {
           </Link>
         </div>
       </div>
+      <div
+        aria-hidden="true"
+        className="trip-progress pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-emerald-500"
+      />
     </header>
   );
 }

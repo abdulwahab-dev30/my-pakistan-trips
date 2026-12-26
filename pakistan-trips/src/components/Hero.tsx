@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
@@ -31,19 +31,100 @@ function Landscape() {
     };
   }, []);
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reduce = useReducedMotion();
+  const [mode, setMode] = useState<'auto' | 'film' | 'photo'>('auto');
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || failed) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+      .connection;
+    const saveData = connection?.saveData || connection?.effectiveType?.includes('2g');
+    let inView = false;
+    let cancelled = false;
+    let timer: number;
+    const sync = () => {
+      window.clearTimeout(timer);
+      const auto = mode === 'auto' && desktop.matches && !reduce && !saveData;
+      if (!inView || document.hidden || !(auto || mode === 'film')) {
+        video.pause();
+        return;
+      }
+      const start = () => {
+        if (!video.src) video.src = '/media/hunza.mp4';
+        video.play().catch((error) => {
+          if (!cancelled && error.name !== 'AbortError') setMode('photo');
+        });
+      };
+      if (auto && !video.src) timer = window.setTimeout(start, 1800);
+      else start();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(video);
+    desktop.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      observer.disconnect();
+      desktop.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      video.pause();
+    };
+  }, [mode, reduce, failed]);
+
   const desktop = art?.background_image_url || fallbackImage;
   const mobile = art?.mobile_background_image_url || desktop;
   return (
-    <picture className="trip-landscape absolute inset-0">
-      <source media="(max-width: 599px)" srcSet={useOriginal ? mobile : sizedPhoto(mobile, 900)} />
-      <img
-        src={useOriginal ? desktop : sizedPhoto(desktop, 1920)}
-        alt=""
-        fetchPriority="high"
-        className="size-full object-cover"
-        onError={() => (useOriginal ? setArt(null) : setUseOriginal(true))}
-      />
-    </picture>
+    <>
+      <div className="trip-landscape absolute inset-0">
+        <picture className="block size-full">
+          <source media="(max-width: 599px)" srcSet={useOriginal ? mobile : sizedPhoto(mobile, 900)} />
+          <img
+            src={useOriginal ? desktop : sizedPhoto(desktop, 1920)}
+            alt=""
+            fetchPriority="high"
+            className="size-full object-cover"
+            onError={() => (useOriginal ? setArt(null) : setUseOriginal(true))}
+          />
+        </picture>
+        <video
+          ref={videoRef}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${playing ? 'opacity-100' : 'opacity-0'}`}
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          preload="none"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => {
+            setFailed(true);
+            setPlaying(false);
+          }}
+        />
+      </div>
+      {!failed && (
+        <div className="absolute inset-x-0 top-4 z-10 mx-auto flex max-w-7xl justify-end px-5 pointer-events-none sm:px-8 lg:top-7 lg:px-12">
+          <button
+            type="button"
+            aria-label={playing ? 'Pause background video' : 'Play background video'}
+            onClick={() => setMode(playing || mode === 'film' ? 'photo' : 'film')}
+            className="pointer-events-auto inline-flex h-10 items-center gap-2 rounded-full border border-white/40 bg-slate-950/50 px-3 text-xs font-medium text-white backdrop-blur-md transition hover:bg-slate-950/80 sm:px-4"
+          >
+            {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+            <span className="hidden sm:inline">{playing ? 'Pause film' : 'Play film'}</span>
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
