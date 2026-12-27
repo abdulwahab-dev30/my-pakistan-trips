@@ -262,7 +262,7 @@ export function Hero({ tours }: { tours: PublicTour[] }) {
           <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px] font-semibold sm:mt-8 sm:gap-4 sm:text-[15px]">
             <a
               href="#tours"
-              className="group inline-flex items-center gap-2 rounded-full bg-emerald-300 px-4 py-3.5 text-[#052f2b] transition-colors hover:bg-emerald-200 sm:px-7 sm:py-4"
+              className="group inline-flex items-center gap-2 rounded-full bg-[#fac515] px-4 py-3.5 text-[#064b34] transition-colors hover:bg-[#ffda56] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:bg-[#efb808] sm:px-7 sm:py-4"
             >
               Explore Tours <ArrowDown size={17} className="transition-transform group-hover:translate-y-0.5" />
             </a>
